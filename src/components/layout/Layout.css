@@ -1,0 +1,30 @@
+main:focus {
+  outline: none;
+}
+
+/* Thin gold bar while a page chunk loads. */
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 2px;
+  background: var(--gold-gradient);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.route-progress.is-loading {
+  opacity: 1;
+  animation: route-progress 1.6s var(--ease-out) forwards;
+}
+
+@keyframes route-progress {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
+}

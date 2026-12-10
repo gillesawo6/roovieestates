@@ -1,0 +1,210 @@
+/* ---------- Pinned scrub story ---------- */
+.story--scrub {
+  position: relative;
+  /* 100vh of pinned view + ~115vh of scroll per chapter */
+  height: calc(100vh + var(--chapters) * 115vh);
+  background: var(--night);
+  color: #fff;
+}
+
+.story__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.story__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.story__frame-inner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+.story__still,
+.story__still img,
+.story__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story__still {
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.story__still.is-active {
+  opacity: 1;
+}
+
+.story__video {
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.story__video.is-ready {
+  opacity: 1;
+}
+
+.story__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(12, 10, 8, 0.82) 0%, rgba(12, 10, 8, 0.45) 38%, rgba(12, 10, 8, 0.05) 70%),
+    linear-gradient(to top, rgba(12, 10, 8, 0.75), transparent 40%);
+}
+
+.story__ui {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-top: calc(var(--header-h) + 1.5rem);
+  padding-bottom: 2.25rem;
+}
+
+.story__head .eyebrow {
+  color: var(--gold);
+}
+
+.story__chapters {
+  position: relative;
+  align-self: center;
+  display: grid;
+}
+
+.story__chapter {
+  grid-area: 1 / 1;
+  max-width: 34rem;
+  display: grid;
+  gap: 1rem;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.story__chapter.is-first {
+  opacity: 1;
+  visibility: visible;
+}
+
+.story__chapter p:last-child {
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 30rem;
+}
+
+.story__num {
+  font-size: 1.25rem;
+  color: var(--gold);
+}
+
+.story__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.story__progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  width: min(100%, 640px);
+}
+
+.story__progress li {
+  display: grid;
+  gap: 0.6rem;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+  transition: color var(--dur) var(--ease-out);
+}
+
+.story__progress li.is-active,
+.story__progress li.is-done {
+  color: #fff;
+}
+
+.story__progress-bar {
+  position: relative;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.story__progress-bar span {
+  position: absolute;
+  inset: 0;
+  background: var(--gold-gradient);
+  transform-origin: 0 50%;
+  /* Each bar fills across its quarter of the overall progress. */
+  transform: scaleX(clamp(0, calc(var(--story-progress, 0) * 4 - var(--i)), 1));
+}
+
+/* ---------- Stacked story (mobile, reduced motion, slow networks) ---------- */
+.story--stacked {
+  background: var(--night);
+}
+
+.story__intro {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.story__intro .h2 {
+  max-width: 16ch;
+}
+
+.story__list {
+  display: grid;
+  gap: clamp(3rem, 8vw, 6rem);
+}
+
+.story__list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.story__list li:nth-child(even) .story__list-media {
+  order: 2;
+}
+
+.story__list-media {
+  aspect-ratio: 640 / 368;
+}
+
+.story__list-text {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.story__list-text p {
+  color: var(--text-muted);
+  max-width: 30rem;
+}
+
+@media (max-width: 759px) {
+  .story__list li {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .story__list li:nth-child(even) .story__list-media {
+    order: 0;
+  }
+}

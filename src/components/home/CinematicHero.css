@@ -1,0 +1,204 @@
+.hero {
+  position: relative;
+  min-height: 100svh;
+  min-height: max(100svh, 620px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+  background: var(--night);
+  color: #fff;
+  isolation: isolate;
+}
+
+.hero__media-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hero__media {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 40%;
+}
+
+.hero__poster,
+.hero__poster img,
+.hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero__video {
+  opacity: 0;
+  transition: opacity 1.6s var(--ease-out);
+  /* The source film is 640px wide: a whisper of softening reads as atmosphere, not blur. */
+  filter: saturate(1.05) contrast(1.04);
+}
+
+.hero__video.is-playing {
+  opacity: 1;
+}
+
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(12, 10, 8, 0.78) 0%, rgba(12, 10, 8, 0.5) 38%, rgba(12, 10, 8, 0.08) 72%),
+    linear-gradient(to top, rgba(12, 10, 8, 0.9) 0%, rgba(12, 10, 8, 0.4) 34%, rgba(12, 10, 8, 0.1) 62%, rgba(12, 10, 8, 0.4) 100%),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.4) 100%);
+}
+
+.hero__content {
+  align-self: end;
+  padding-top: calc(var(--header-h) + 4rem);
+  padding-bottom: clamp(2rem, 4vh, 3.5rem);
+  display: grid;
+  gap: clamp(1.1rem, 2.4vh, 1.75rem);
+  justify-items: start;
+}
+
+.hero__eyebrow {
+  color: var(--gold);
+}
+
+.hero__title {
+  max-width: 15ch;
+  font-size: clamp(3rem, 1.4rem + 5.6vw, 6.75rem);
+  color: #fff;
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.25);
+}
+
+.hero__lead {
+  max-width: 34rem;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.hero__aside {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+}
+
+.hero__location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: 550;
+  transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+
+.hero__location svg {
+  color: var(--gold);
+}
+
+.hero__location:hover {
+  border-color: rgba(217, 196, 121, 0.55);
+  transform: translateY(-2px);
+}
+
+.hero__playback {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: border-color var(--dur) var(--ease-out);
+}
+
+.hero__playback:hover {
+  border-color: rgba(217, 196, 121, 0.55);
+}
+
+.hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+
+.hero__scroll-line {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.hero__scroll-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: translateY(-100%);
+  animation: scroll-cue 2.2s var(--ease-in-out) infinite;
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero__shade {
+    background:
+      linear-gradient(to top, rgba(12, 10, 8, 0.92) 0%, rgba(12, 10, 8, 0.6) 45%, rgba(12, 10, 8, 0.35) 75%, rgba(12, 10, 8, 0.5) 100%);
+  }
+  .hero__content {
+    padding-bottom: 1.25rem;
+  }
+  .hero__actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .hero__actions .magnetic,
+  .hero__actions .magnetic__inner,
+  .hero__actions .btn {
+    width: 100%;
+  }
+  .hero__aside {
+    justify-content: space-between;
+  }
+  .hero__scroll {
+    display: none;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 761px) {
+  .hero__scroll {
+    display: none;
+  }
+}

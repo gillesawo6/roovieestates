@@ -1,0 +1,58 @@
+.split-line {
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.parallax {
+  position: relative;
+  overflow: hidden;
+}
+
+.parallax > * {
+  width: 100%;
+  height: 100%;
+}
+
+.magnetic {
+  display: inline-flex;
+}
+
+.magnetic__inner {
+  display: inline-flex;
+  will-change: transform;
+}
+
+.tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.tilt__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 30%),
+    rgba(255, 255, 255, 0.28),
+    transparent 55%
+  );
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity 500ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tilt:hover .tilt__glare {
+    opacity: 1;
+  }
+}
+
+/* Parallax used inside a media frame fills the frame completely. */
+.frame > .parallax,
+.frame > .parallax > *,
+.frame > .parallax > * > picture {
+  width: 100%;
+  height: 100%;
+}
