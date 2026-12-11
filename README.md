@@ -139,6 +139,7 @@ any URL to test either path.
 `dist/` is a static single-page app, so every route must fall back to `index.html`:
 
 - **Apache** (likely the current host): `public/.htaccess` is included and copied into `dist/`.
+- **Vercel** (the current host, deploying `main`): `vercel.json` rewrites every route to `index.html` and sets long caching for `/assets` and `/media`. Vercel serves real files first, so images, video and scripts are unaffected.
 - **Netlify:** `public/_redirects` is included.
 - **Others:** configure a rewrite of all paths to `/index.html`.
 
