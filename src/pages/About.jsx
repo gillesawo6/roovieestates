@@ -9,6 +9,7 @@ import { CtaBand } from '../components/ui/CtaBand';
 import { Reveal } from '../components/motion/Reveal';
 import { SplitReveal } from '../components/motion/SplitReveal';
 import { Parallax } from '../components/motion/Parallax';
+import { Spotlight } from '../components/motion/Spotlight';
 import './pages.css';
 
 export default function About() {
@@ -62,6 +63,7 @@ export default function About() {
 
       {/* Owner */}
       <section className="section section--dark tone-dark" aria-labelledby="about-owner">
+        <Spotlight />
         <div className="wrap owner">
           <Reveal className="owner__number big-number">
             <span className="big-number__value" aria-hidden="true">
@@ -95,7 +97,6 @@ export default function About() {
             </Parallax>
           </Reveal>
           <div className="team__text">
-            <p className="eyebrow">Our staff</p>
             <SplitReveal as="h2" id="about-team" className="h2">
               Hospitable, reliable and here for you
             </SplitReveal>

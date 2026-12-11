@@ -1,4 +1,3 @@
-import { AirVent, Microwave, Refrigerator, Sofa, Tv, UtensilsCrossed } from 'lucide-react';
 import { content, routes } from '../data/site';
 import { amenitiesGallery, photos } from '../lib/media';
 import { Seo } from '../components/ui/Seo';
@@ -6,13 +5,18 @@ import { PageHero } from '../components/ui/PageHero';
 import { Picture } from '../components/ui/Picture';
 import { Button, TextLink } from '../components/ui/Button';
 import { ImageGallery } from '../components/ui/ImageGallery';
+import { SectionNav } from '../components/ui/SectionNav';
 import { CtaBand } from '../components/ui/CtaBand';
 import { Reveal } from '../components/motion/Reveal';
 import { SplitReveal } from '../components/motion/SplitReveal';
 import { Parallax } from '../components/motion/Parallax';
 import './pages.css';
 
-const IN_ROOM_ICONS = [Tv, AirVent, Refrigerator, Microwave, UtensilsCrossed, Sofa];
+const SECTIONS = [
+  { id: 'room-types', label: 'Room types' },
+  { id: 'in-the-apartments', label: 'In the apartments' },
+  { id: 'room-gallery', label: 'Gallery' },
+];
 const ROOM_PHOTOS = [0, 2, 7, 8, 13, 9, 11, 10, 4, 14].map((i) => amenitiesGallery[i]);
 
 export default function Rooms() {
@@ -31,8 +35,10 @@ export default function Rooms() {
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Rooms' }]}
       />
 
+      <SectionNav sections={SECTIONS} label="Rooms sections" />
+
       {/* Intro + room categories */}
-      <section className="section" aria-labelledby="rooms-choose">
+      <section id="room-types" className="section" aria-labelledby="rooms-choose">
         <div className="wrap">
           <div className="section-head section-head--split">
             <div className="stack" style={{ '--stack': '1rem' }}>
@@ -50,10 +56,10 @@ export default function Rooms() {
             {content.rooms.categories.map((c) => (
               <li key={c.label} className="room-index__item">
                 <span className="room-index__count">{c.count}</span>
-                <h3 className="room-index__label">
-                  {c.label}
-                  <span className="room-index__note">Fully furnished · short or long-term stays</span>
-                </h3>
+                <div>
+                  <h3 className="room-index__label">{c.label}</h3>
+                  <p className="room-index__note">Fully furnished, for short or long-term stays</p>
+                </div>
                 <TextLink to={`${routes.contact}?enquiry=${encodeURIComponent(c.label)}`} aria-label={`Enquire about ${c.label.toLowerCase()}`}>
                   Enquire
                 </TextLink>
@@ -64,7 +70,7 @@ export default function Rooms() {
       </section>
 
       {/* In the apartments */}
-      <section className="section section--alt" aria-labelledby="rooms-included">
+      <section id="in-the-apartments" className="section section--alt" aria-labelledby="rooms-included">
         <div className="wrap feature-split">
           <Reveal variant="clip" className="frame feature-split__media">
             <Parallax speed={0.1}>
@@ -81,18 +87,11 @@ export default function Rooms() {
             <Reveal as="p" className="lead">
               {content.amenities.furnishing}
             </Reveal>
-            <Reveal as="ul" role="list" className="feature-list" stagger={0.06}>
-              {content.amenities.inRoom.map((item, i) => {
-                const Icon = IN_ROOM_ICONS[i];
-                return (
-                  <li key={item}>
-                    <span className="chip-icon">
-                      <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
-                    </span>
-                    {item}
-                  </li>
-                );
-              })}
+            <p className="word-list__label">Our rooms mostly have</p>
+            <Reveal as="ul" role="list" className="word-list" stagger={0.05}>
+              {content.amenities.inRoom.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </Reveal>
             <Reveal>
               <Button to={routes.amenities} variant="ghost">
@@ -104,7 +103,7 @@ export default function Rooms() {
       </section>
 
       {/* Gallery */}
-      <section className="section" aria-labelledby="rooms-gallery">
+      <section id="room-gallery" className="section" aria-labelledby="rooms-gallery">
         <div className="wrap">
           <div className="section-head section-head--split">
             <div className="stack" style={{ '--stack': '1rem' }}>

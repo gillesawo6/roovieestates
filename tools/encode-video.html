@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Rovie video encoder (dev tool)</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; background: #111; color: #eee; padding: 24px; }
+      pre { background: #000; padding: 12px; border-radius: 8px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>Rovie Estates — browser video encoder</h1>
+    <p>
+      Dev-only tool (not part of the production build). Re-encodes <code>public/media/rovie-estates.mp4</code> with
+      WebCodecs into scrub-friendly H.264 files. Needs a local save endpoint on <code>127.0.0.1:5199</code>; see README.
+    </p>
+    <pre id="log">Starting…</pre>
+    <script type="module" src="./encode-video.js"></script>
+  </body>
+</html>

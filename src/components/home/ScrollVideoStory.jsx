@@ -3,12 +3,13 @@ import { Play } from 'lucide-react';
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
 import { frames, posters, video } from '../../lib/media';
 import { canLoadRichMedia } from '../../hooks/useConnection';
-import { useMediaQuery, useReducedMotion } from '../../hooks/useMediaQuery';
+import { useReducedMotion } from '../../hooks/useMediaQuery';
 import { Picture } from '../ui/Picture';
 import { Button } from '../ui/Button';
 import { VideoDialog } from '../ui/VideoDialog';
 import { Reveal } from '../motion/Reveal';
 import { SplitReveal } from '../motion/SplitReveal';
+import { Spotlight } from '../motion/Spotlight';
 import './ScrollVideoStory.css';
 
 /**
@@ -38,7 +39,7 @@ const CHAPTERS = [
   {
     label: 'Rest',
     title: 'Bedrooms for short or long stays',
-    text: 'From studio-type units to two-bedroom apartments, choose the space that suits your stay — a few nights or an extended visit.',
+    text: 'From studio-type units to two-bedroom apartments, choose the space that suits your stay, whether a few nights or an extended visit.',
     start: 41.5,
     end: 49.5,
     still: frames.bedroom,
@@ -65,6 +66,22 @@ function timeAt(progress) {
   return { index: i, time: ch.start + (ch.end - ch.start) * local - video.story.offset };
 }
 
+/** Film time → { chapter index, overall progress 0–1 } (inverse of timeAt). */
+function progressAtTime(time) {
+  const t = time + video.story.offset;
+  const n = CHAPTERS.length;
+  let i = CHAPTERS.findIndex((ch) => t < ch.end);
+  if (i === -1) i = n - 1;
+  const ch = CHAPTERS[i];
+  const local = Math.min(1, Math.max(0, (t - ch.start) / (ch.end - ch.start)));
+  return { index: i, progress: (i + local) / n };
+}
+
+/* Scrub engine tuning */
+const FOLLOW_TAU = 0.11; // s — critically damped follow of the scroll target
+const MAX_SPEED = 22; // film-seconds per second — a fling plays as fast-forward, never a jump cut
+const MIN_STEP = 1 / 60; // don't ask the decoder for sub-frame changes
+
 function FilmButton({ onClick }) {
   return (
     <Button variant="glass" iconStart={Play} onClick={onClick}>
@@ -82,6 +99,8 @@ function ScrubStory({ onWatch }) {
   const target = useRef(CHAPTERS[0].start - video.story.offset);
   const [active, setActive] = useState(0);
   const [videoState, setVideoState] = useState('idle'); // idle | loading | ready | failed
+  const videoStateRef = useRef(videoState);
+  videoStateRef.current = videoState;
 
   // Load the film only as the section approaches.
   useEffect(() => {
@@ -98,46 +117,165 @@ function ScrubStory({ onWatch }) {
     return () => io.disconnect();
   }, []);
 
+  // The whole walkthrough is downloaded into memory first, so a seek can never stall
+  // on the network mid-scroll. Stills are shown until it is ready.
+  // The in-memory source must outlive the loading → ready state change; it is only
+  // released when the section unmounts (revoking it earlier starves the decoder).
+  const objectUrlRef = useRef('');
+  useEffect(
+    () => () => {
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = '';
+    },
+    [],
+  );
+
   useEffect(() => {
     const v = videoRef.current;
     if (videoState !== 'loading' || !v) return undefined;
-    const onReady = () => {
-      v.currentTime = target.current;
-      // iOS/iPadOS only paints seeked frames after a play() call.
-      v.play()
-        .then(() => v.pause())
-        .catch(() => {});
+    const controller = new AbortController();
+    const onReady = async () => {
+      // iOS/iPadOS only paints seeked frames after a play() call. Finish that unlock
+      // (play → pause) BEFORE the first seek: seeking an element that is still in a
+      // pending "playing" state can stall the seek indefinitely in Chromium.
+      try {
+        await v.play();
+      } catch {
+        // Autoplay refused: seeking still works on desktop browsers.
+      }
+      v.pause();
+      v.currentTime = Math.max(0, target.current);
       setVideoState('ready');
     };
     const onError = () => setVideoState('failed');
     v.addEventListener('loadeddata', onReady, { once: true });
     v.addEventListener('error', onError, { once: true });
-    v.src = video.story.src;
-    v.load();
+    fetch(video.story.src, { signal: controller.signal })
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((blob) => {
+        objectUrlRef.current = URL.createObjectURL(blob);
+        v.src = objectUrlRef.current;
+        v.load();
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') setVideoState('failed');
+      });
     return () => {
+      controller.abort();
       v.removeEventListener('loadeddata', onReady);
       v.removeEventListener('error', onError);
     };
   }, [videoState]);
 
-  // Smoothly chase the scroll-derived target time without flooding the decoder with seeks.
+  /*
+   * Scrub engine.
+   * - `shown` follows the scroll target with a frame-rate-independent critically damped
+   *   follow, capped at MAX_SPEED: however fast the visitor scrolls, the film moves
+   *   continuously (a fling reads as fast-forward, never a jump cut).
+   * - Exactly one seek is in flight; the next is issued the moment the previous frame
+   *   is decoded ('seeked'), so the decoder is never flooded and never idle.
+   * - Chapter text and progress bars follow the frame actually on screen.
+   * - The loop only runs while the section is in view.
+   */
   useEffect(() => {
     if (videoState !== 'ready') return undefined;
     const v = videoRef.current;
+    const el = root.current;
+    const bars = [...el.querySelectorAll('.story__progress-bar > span')];
+    const n = CHAPTERS.length;
+    const duration = v.duration || Infinity;
     let raf = 0;
+    let running = false;
+    let last = performance.now();
     let shown = v.currentTime;
-    const loop = () => {
-      const gap = target.current - shown;
-      // Big jumps (fast scrolling, anchor links) go straight to the target;
-      // small ones are eased so scrubbing feels continuous.
-      shown = Math.abs(gap) > 1.5 ? target.current : shown + gap * 0.18;
-      if (!v.seeking && Math.abs(v.currentTime - shown) > 0.033) {
-        v.currentTime = shown;
+    let lastBarProgress = -1;
+
+    /*
+     * Seeking: at most one seek in flight and at most one new seek per animation
+     * frame. If a seek hasn't landed within 450ms (a rare Chromium media-pipeline
+     * stall under rapid seeking), the element's pipeline is reset by re-attaching the
+     * in-memory source, and scrubbing resumes from the current position.
+     */
+    let seekStartedAt = 0;
+    let recovering = false;
+    let recoveries = 0;
+    const recover = () => {
+      recoveries += 1;
+      if (recoveries > 3 || !objectUrlRef.current) {
+        setVideoState('failed'); // stills take over; the page stays usable
+        return;
       }
-      raf = requestAnimationFrame(loop);
+      recovering = true;
+      const resume = () => {
+        recovering = false;
+        seekStartedAt = performance.now();
+        v.currentTime = Math.min(Math.max(0, shown), duration - 0.05);
+      };
+      v.addEventListener('loadeddata', resume, { once: true });
+      v.removeAttribute('src');
+      v.load();
+      v.src = objectUrlRef.current;
+      v.load();
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    const seek = (now) => {
+      if (recovering) return;
+      if (!v.paused) v.pause(); // scrubbing only ever seeks a paused element
+      if (v.seeking) {
+        if (now - seekStartedAt > 450) recover();
+        return;
+      }
+      if (Math.abs(v.currentTime - shown) < MIN_STEP) return;
+      seekStartedAt = now;
+      recoveries = 0; // the pipeline is healthy again
+      v.currentTime = Math.min(Math.max(0, shown), duration - 0.05);
+    };
+
+    const paintUi = () => {
+      const { index, progress } = progressAtTime(v.currentTime);
+      setActive((prev) => (prev === index ? prev : index));
+      if (Math.abs(progress - lastBarProgress) < 0.0005) return;
+      lastBarProgress = progress;
+      bars.forEach((bar, i) => {
+        const fill = Math.min(1, Math.max(0, progress * n - i));
+        bar.style.transform = `scaleX(${fill.toFixed(4)})`;
+      });
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const gap = target.current - shown;
+      const eased = gap * (1 - Math.exp(-dt / FOLLOW_TAU));
+      const maxStep = MAX_SPEED * dt;
+      shown += Math.max(-maxStep, Math.min(maxStep, eased));
+      if (Math.abs(target.current - shown) < 0.002) shown = target.current;
+      seek(now);
+      raf = requestAnimationFrame(tick);
+    };
+
+    // 'seeked' only updates the UI; the next seek is issued by the frame loop.
+    const onSeeked = () => paintUi();
+    v.addEventListener('seeked', onSeeked);
+
+    const start = () => {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+    const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()));
+    io.observe(el);
+    paintUi();
+
+    return () => {
+      stop();
+      io.disconnect();
+      v.removeEventListener('seeked', onSeeked);
+    };
   }, [videoState]);
 
   useGSAP(
@@ -162,6 +300,11 @@ function ScrubStory({ onWatch }) {
           scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top top', scrub: true },
         },
       );
+      // Scroll only moves the target. Until the film is ready, chapters and bars follow the
+      // scroll directly (stills mode); afterwards the scrub engine drives them from the frame.
+      // Bars are transformed directly (no inherited CSS variable → no restyle of the subtree).
+      const bars = q('.story__progress-bar > span');
+      const n = CHAPTERS.length;
       ScrollTrigger.create({
         trigger: root.current,
         start: 'top top',
@@ -169,15 +312,21 @@ function ScrubStory({ onWatch }) {
         onUpdate(self) {
           const { index, time } = timeAt(self.progress);
           target.current = time;
+          if (videoStateRef.current === 'ready') return;
           setActive((prev) => (prev === index ? prev : index));
-          root.current.style.setProperty('--story-progress', self.progress.toFixed(4));
+          bars.forEach((bar, i) => {
+            const fill = Math.min(1, Math.max(0, self.progress * n - i));
+            bar.style.transform = `scaleX(${fill.toFixed(4)})`;
+          });
         },
       });
     },
     { scope: root },
   );
 
-  // Chapter text choreography.
+  // Scene change: a brief dip masks the hard cut in the footage, and the chapter
+  // copy blurs out / sharpens in (blur bridges the crossfade so it reads as one move).
+  const firstRender = useRef(true);
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
@@ -186,13 +335,19 @@ function ScrubStory({ onWatch }) {
         const on = i === active;
         gsap.to(el, {
           autoAlpha: on ? 1 : 0,
-          y: on ? 0 : i < active ? -36 : 36,
-          duration: on ? 0.9 : 0.5,
-          delay: on ? 0.15 : 0,
-          ease: on ? 'expo.out' : 'power2.in',
+          y: on ? 0 : i < active ? -32 : 32,
+          filter: on ? 'blur(0px)' : 'blur(8px)',
+          duration: on ? 0.8 : 0.35,
+          delay: on ? 0.12 : 0,
+          ease: on ? 'expo.out' : 'power2.out',
           overwrite: true,
         });
       });
+      if (firstRender.current) {
+        firstRender.current = false;
+        return;
+      }
+      gsap.fromTo(q('.story__dip'), { opacity: 0 }, { opacity: 0.55, duration: 0.18, ease: 'power2.out', yoyo: true, repeat: 1, overwrite: true });
     },
     { scope: root, dependencies: [active] },
   );
@@ -225,7 +380,9 @@ function ScrubStory({ onWatch }) {
             />
           </div>
           <div className="story__shade" />
+          <div className="story__dip" aria-hidden="true" />
         </div>
+        <Spotlight size={900} />
 
         <div className="story__ui wrap">
           <div className="story__head">
@@ -308,13 +465,14 @@ function StackedStory({ onWatch }) {
 
 export function ScrollVideoStory() {
   const reduced = useReducedMotion();
-  const wide = useMediaQuery('(min-width: 900px) and (hover: hover) and (pointer: fine)');
   const [rich, setRich] = useState(true);
   const [watching, setWatching] = useState(false);
 
   useEffect(() => setRich(canLoadRichMedia()), []);
 
-  const scrub = wide && !reduced && rich;
+  // The scroll-scrubbed film runs on every screen size and input type (the scrub encode
+  // seeks in ~8ms). Stills are only used under reduced motion, Data Saver or 2G.
+  const scrub = !reduced && rich;
   return (
     <>
       {scrub ? <ScrubStory onWatch={() => setWatching(true)} /> : <StackedStory onWatch={() => setWatching(true)} />}

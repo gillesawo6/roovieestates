@@ -1,26 +1,30 @@
-import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, CalendarRange, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { business, content, routes, rovieHotel } from '../data/site';
+import { services } from '../data/services';
 import { amenitiesGallery, emblem, frames, photos } from '../lib/media';
 import { Seo } from '../components/ui/Seo';
 import { Picture } from '../components/ui/Picture';
 import { Button, TextLink } from '../components/ui/Button';
 import { ImageGallery } from '../components/ui/ImageGallery';
+import { HoverRevealList } from '../components/ui/HoverRevealList';
 import { CtaBand } from '../components/ui/CtaBand';
 import { Reveal } from '../components/motion/Reveal';
 import { SplitReveal } from '../components/motion/SplitReveal';
 import { Parallax } from '../components/motion/Parallax';
+import { Spotlight } from '../components/motion/Spotlight';
+import { Divider } from '../components/motion/Divider';
 import { CinematicHero } from '../components/home/CinematicHero';
 import { ScrollVideoStory } from '../components/home/ScrollVideoStory';
 import { AlternatingImageReveal } from '../components/home/AlternatingImageReveal';
 import './Home.css';
 
+/** "What we do / Amenities we offer": alternating chapters (right, left, full-bleed, right). */
 const AMENITY_TOUR = [
   {
     id: 'tour-furnished',
     from: 'right',
     layout: 'wide',
-    eyebrow: 'Furnished apartments',
     title: 'Furnished apartments for a comfortable stay',
     text: content.amenities.furnishedText,
     image: photos.livingRoom,
@@ -32,7 +36,6 @@ const AMENITY_TOUR = [
     id: 'tour-terrace',
     from: 'left',
     layout: 'duo',
-    eyebrow: 'Restaurants, bars & fitness',
     title: 'Restaurants and bars at the terrace with a fitness center',
     text: content.amenities.terraceText,
     image: photos.rooftopTerrace,
@@ -63,32 +66,14 @@ const AMENITY_TOUR = [
     id: 'tour-bathrooms',
     from: 'right',
     layout: 'portrait',
-    eyebrow: 'Bathrooms',
     title: 'Bathrooms made for slow mornings',
-    text: 'Marble-look tiling, illuminated mirrors, glass showers and — in selected apartments — a jacuzzi bathtub.',
+    text: 'Marble-look tiling, illuminated mirrors and glass showers. Selected apartments also have a jacuzzi bathtub.',
     image: photos.jacuzziBath,
     alt: 'Corner jacuzzi bathtub beneath a decorative window grille',
     ratio: '4 / 5',
     sizes: '(min-width: 1024px) 42vw, 100vw',
     link: `${routes.amenities}#gallery`,
     linkLabel: 'View the photo gallery',
-  },
-  {
-    id: 'tour-wellness',
-    from: 'left',
-    layout: 'pair',
-    eyebrow: 'Pool, spa & gym',
-    title: 'A swimming pool, a spa and a gym under one roof',
-    text: 'With various establishments and amenities in the building, our residents don’t have to walk far to get what they need.',
-    image: photos.pool,
-    alt: 'Jacuzzi pool scattered with pink balloons',
-    ratio: '4 / 3',
-    sizes: '(min-width: 1024px) 28vw, 50vw',
-    secondary: photos.spa,
-    secondaryAlt: 'Guests relaxing during a spa treatment',
-    secondaryRatio: '4 / 3',
-    link: routes.services,
-    linkLabel: 'Discover our other services',
   },
 ];
 
@@ -100,10 +85,10 @@ export default function Home() {
       <Seo path="/" />
       <CinematicHero />
 
-      {/* ---------- Introducing ---------- */}
+      {/* ---------- 01 · Introducing ---------- */}
       <section className="section intro" aria-labelledby="intro-title">
         <div className="wrap intro__grid">
-          <div className="intro__text">
+          <Reveal className="intro__text" enter={false} exit>
             <p className="eyebrow">Introducing</p>
             <SplitReveal as="h2" id="intro-title" className="h1">
               Rovie <em>Estates</em>
@@ -113,18 +98,8 @@ export default function Home() {
                 <p key={p.slice(0, 20)}>{p}</p>
               ))}
             </Reveal>
-            <Reveal as="dl" className="intro__facts" stagger={0.08}>
-              {content.rooms.categories.slice(1).map((c) => (
-                <div key={c.label}>
-                  <dt className="numeral">{c.count}</dt>
-                  <dd>{c.label}</dd>
-                </div>
-              ))}
-            </Reveal>
-            <Reveal delay={0.2}>
-              <TextLink to={routes.rooms}>Choose your room</TextLink>
-            </Reveal>
-          </div>
+            <TextLink to={routes.about}>Find out more about us</TextLink>
+          </Reveal>
 
           <div className="intro__media">
             <Reveal variant="clip" className="frame intro__frame-main">
@@ -146,10 +121,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------- Scroll-driven property film ---------- */}
+      {/* ---------- 02 · The film ---------- */}
       <ScrollVideoStory />
 
-      {/* ---------- What we do / Amenities we offer ---------- */}
+      {/* ---------- 03 · What we do / Amenities we offer ---------- */}
       <section className="section amenities-tour" aria-labelledby="amenities-title">
         <div className="wrap">
           <header className="section-head section-head--split">
@@ -166,116 +141,140 @@ export default function Home() {
 
           <AlternatingImageReveal items={AMENITY_TOUR} />
 
-          <Reveal className="amenities-tour__footer">
-            <Link to={rovieHotel.path} className="douala-note">
-              <span className="douala-note__label">Also in Douala</span>
-              <span className="douala-note__text">{content.home.doualaNote}</span>
-              <ArrowUpRight size={20} aria-hidden="true" />
-            </Link>
-            <Button to={routes.amenities} magnetic>
-              View more amenities
-            </Button>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ---------- Inside the apartments ---------- */}
-      <section className="section section--alt inside" aria-labelledby="inside-title">
-        <div className="wrap section-head section-head--split inside__head">
-          <div className="stack" style={{ '--stack': '1rem' }}>
-            <p className="eyebrow">Inside the apartments</p>
-            <SplitReveal as="h2" id="inside-title" className="h2">
-              Marble floors, chandeliers and room to breathe
-            </SplitReveal>
+          <div className="amenities-tour__footer">
+            <Divider />
+            <Reveal className="amenities-tour__footer-row">
+              <Link to={rovieHotel.path} className="douala-note">
+                <span className="douala-note__label">Also in Douala</span>
+                <span className="douala-note__text">{content.home.doualaNote}</span>
+                <ArrowUpRight size={20} aria-hidden="true" />
+              </Link>
+              <Button to={routes.amenities} magnetic>
+                View more amenities
+              </Button>
+            </Reveal>
           </div>
-          <Reveal className="inside__side">
-            <p className="lead">Photographs from our apartments. Select one to view it larger.</p>
-            <TextLink to={`${routes.amenities}#gallery`}>Open the full gallery</TextLink>
-          </Reveal>
         </div>
-        <ImageGallery images={RAIL_PHOTOS} pattern="rail" label="Photographs of the apartments" />
       </section>
 
-      {/* ---------- Mission ---------- */}
+      {/* ---------- 04 · Accommodation ---------- */}
+      <section className="section section--alt accommodation" aria-labelledby="accommodation-title">
+        <div className="wrap accommodation__grid">
+          <div className="accommodation__head">
+            <p className="eyebrow">Accommodation</p>
+            <SplitReveal as="h2" id="accommodation-title" className="h2">
+              {content.rooms.tagline}
+            </SplitReveal>
+            <Reveal as="p" className="lead">
+              From studio-type units to bedroom apartments, every one fully furnished for a short visit or an extended stay.
+            </Reveal>
+            <Reveal>
+              <Button to={routes.rooms} variant="dark" magnetic>
+                Explore the rooms
+              </Button>
+            </Reveal>
+          </div>
+          <Reveal as="ol" role="list" className="accommodation__index" stagger={0.07}>
+            {content.rooms.categories.map((c) => (
+              <li key={c.label}>
+                <Link to={routes.rooms} className="accommodation__row">
+                  <span className="accommodation__count">{c.count}</span>
+                  <span className="accommodation__label">{c.label}</span>
+                  <ArrowUpRight size={20} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </Reveal>
+        </div>
+        <div className="accommodation__rail">
+          <ImageGallery images={RAIL_PHOTOS} pattern="rail" label="Photographs of the apartments" />
+        </div>
+      </section>
+
+      {/* ---------- 05 · Services ---------- */}
+      <section className="section section--dark tone-dark services-preview" aria-labelledby="services-title">
+        <Spotlight size={820} />
+        <div className="wrap">
+          <header className="section-head section-head--split">
+            <div className="stack" style={{ '--stack': '1rem' }}>
+              <p className="eyebrow">Other services</p>
+              <SplitReveal as="h2" id="services-title" className="h2">
+                Everything within the building
+              </SplitReveal>
+            </div>
+            <Reveal className="stack" style={{ '--stack': '1rem' }}>
+              <p className="lead">{content.amenities.terraceText}</p>
+              <TextLink to={routes.services}>See all services</TextLink>
+            </Reveal>
+          </header>
+          <HoverRevealList items={services} />
+        </div>
+      </section>
+
+      {/* ---------- 06 · Mission ---------- */}
       <section className="section mission" aria-labelledby="mission-title">
-        <div className="wrap wrap--narrow mission__inner">
-          <p className="eyebrow">We are committed</p>
-          <h2 id="mission-title" className="visually-hidden">
-            Our mission statement
-          </h2>
-          <span className="quote-mark" aria-hidden="true">
-            “
-          </span>
-          <SplitReveal as="p" className="statement">
-            {content.mission}
-          </SplitReveal>
-          <Reveal className="mission__foot">
-            <span className="mission__label">Our mission statement</span>
-            <TextLink to={`${routes.about}#mission`}>About us</TextLink>
+        <div className="wrap wrap--narrow">
+          <Reveal className="mission__inner" enter={false} exit>
+            <p className="eyebrow">We are committed</p>
+            <h2 id="mission-title" className="visually-hidden">
+              Our mission statement
+            </h2>
+            <span className="quote-mark" aria-hidden="true">
+              “
+            </span>
+            <SplitReveal as="p" className="statement">
+              {content.mission}
+            </SplitReveal>
+            <div className="mission__foot">
+              <span className="mission__label">Our mission statement</span>
+              <TextLink to={`${routes.about}#mission`}>About us</TextLink>
+            </div>
           </Reveal>
         </div>
       </section>
 
-      {/* ---------- Get in touch ---------- */}
-      <section className="section section--tight contact-teaser" aria-labelledby="contact-title">
-        <div className="wrap split">
-          <div className="contact-teaser__text">
-            <p className="eyebrow">Get in touch</p>
-            <SplitReveal as="h2" id="contact-title" className="h2">
-              Contact details
+      {/* ---------- 07 · Offers ---------- */}
+      <section className="section section--tight offers-preview" aria-labelledby="offers-title">
+        <div className="wrap offers-preview__grid">
+          <div className="offers-preview__head">
+            <p className="eyebrow">Offers</p>
+            <SplitReveal as="h2" id="offers-title" className="h2">
+              Reside without worrying about your budget
             </SplitReveal>
-            <Reveal as="ul" role="list" className="contact-list" stagger={0.08}>
-              <li>
-                <span className="chip-icon">
-                  <MapPin size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <span className="contact-list__label">Address</span>
-                  <Link to={routes.location}>
-                    {business.address.street}, {business.address.landmark}, {business.address.locality},{' '}
-                    {business.address.region}
-                  </Link>
-                </div>
-              </li>
-              <li>
-                <span className="chip-icon">
-                  <Phone size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <span className="contact-list__label">Phone</span>
-                  <a href={business.phone.href}>{business.phone.display}</a>
-                </div>
-              </li>
-              <li>
-                <span className="chip-icon">
-                  <Mail size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <span className="contact-list__label">Email address</span>
-                  <a href={business.email.href}>{business.email.display}</a>
-                </div>
-              </li>
-            </Reveal>
-            <Reveal className="contact-teaser__actions">
-              <Button to={routes.location} variant="dark" icon={MapPin}>
-                View map &amp; directions
-              </Button>
-              <Button to={routes.contact} variant="ghost">
-                Send us a message
-              </Button>
+            <Reveal as="p" className="lead">
+              ROVIE ESTATES promises to be transparent with our clients. Ask our staff for the current rate for any room type.
             </Reveal>
           </div>
-          <Reveal variant="clip" className="frame contact-teaser__media">
-            <Parallax speed={0.12}>
-              <div>
-                <Picture
-                  src={photos.exterior}
-                  alt="Rovie Estates building with its rooftop terrace, behind Police Molyko in Buea"
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  imgStyle={{ objectPosition: '45% 50%' }}
-                />
-              </div>
-            </Parallax>
+          <Reveal className="offers-preview__cards" stagger={0.1}>
+            <Link to={routes.offers} className="offer-card">
+              <span className="chip-icon">
+                <CalendarDays size={22} strokeWidth={1.6} aria-hidden="true" />
+              </span>
+              <span className="offer-card__title">Short stays</span>
+              <span className="offer-card__text">A few nights in Buea, in a fully furnished apartment.</span>
+              <span className="offer-card__link">
+                View offers <ArrowUpRight size={16} aria-hidden="true" />
+              </span>
+            </Link>
+            <Link to={routes.offers} className="offer-card">
+              <span className="chip-icon">
+                <CalendarRange size={22} strokeWidth={1.6} aria-hidden="true" />
+              </span>
+              <span className="offer-card__title">Extended stays</span>
+              <span className="offer-card__text">Stay over an extended period with everything you need for convenient living.</span>
+              <span className="offer-card__link">
+                View offers <ArrowUpRight size={16} aria-hidden="true" />
+              </span>
+            </Link>
+          </Reveal>
+        </div>
+        <div className="wrap offers-preview__call">
+          <Divider />
+          <Reveal className="offers-preview__call-row">
+            <p>Rates for every room type are shared on request.</p>
+            <Button href={business.phone.href} variant="ghost" iconStart={Phone}>
+              Call {business.phone.display}
+            </Button>
           </Reveal>
         </div>
       </section>

@@ -778,3 +778,8 @@ select.field__input {
 .rail-controls.wrap {
   justify-content: flex-end;
 }
+
+.gallery--rail {
+  position: relative;
+  cursor: grab;
+}

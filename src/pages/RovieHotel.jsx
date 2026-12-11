@@ -6,6 +6,7 @@ import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Button, TextLink } from '../components/ui/Button';
 import { Reveal } from '../components/motion/Reveal';
 import { SplitReveal } from '../components/motion/SplitReveal';
+import { Spotlight } from '../components/motion/Spotlight';
 import './pages.css';
 
 /*
@@ -18,10 +19,11 @@ export default function RovieHotel() {
     <>
       <Seo
         title="Rovie Hotel Ndogpassi near Douala Airport"
-        description="Rovie Hotel in Ndogpassi Village, Douala, near Douala Airport — residential services offered alongside ROVIE ESTATES in Buea. Call +237 650 30 12 10."
+        description="Rovie Hotel in Ndogpassi Village, Douala, near Douala Airport. Residential services offered alongside ROVIE ESTATES in Buea. Call +237 650 30 12 10."
         path={routes.rovieHotel}
       />
       <section className="type-hero tone-dark" aria-labelledby="rh-title">
+        <Spotlight />
         <img className="type-hero__emblem" src={emblem} alt="" aria-hidden="true" width="210" height="210" />
         <div className="wrap page-hero__inner">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Rovie Hotel Ndogpassi near Douala Airport' }]} />
@@ -53,7 +55,7 @@ export default function RovieHotel() {
           </div>
           <div className="editorial__body">
             <Reveal as="p" className="lead">
-              We also offer residential services in the Rovie Hotel, Ndogpassi Village, Douala, Cameroon — convenient for travellers
+              We also offer residential services in the Rovie Hotel, Ndogpassi Village, Douala, Cameroon, convenient for travellers
               arriving at or leaving from Douala Airport.
             </Reveal>
             <Reveal className="pillars" style={{ gridTemplateColumns: '1fr 1fr' }}>

@@ -8,6 +8,7 @@ import { canLoadRichMedia } from '../../hooks/useConnection';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 import { Picture } from '../ui/Picture';
 import { Button } from '../ui/Button';
+import { Spotlight } from '../motion/Spotlight';
 import './CinematicHero.css';
 
 /**
@@ -146,6 +147,7 @@ export function CinematicHero() {
         </div>
         <div className="hero__shade" />
       </div>
+      <Spotlight size={900} />
 
       <div className="hero__content wrap">
         <p className="hero__eyebrow eyebrow">Apartment hotel in Buea, Cameroon</p>

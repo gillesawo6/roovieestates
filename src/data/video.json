@@ -1,7 +1,7 @@
 {
-  "optimized": false,
-  "note": "Rewritten by `npm run media:video`. Times in chapters are seconds in the ORIGINAL file; `offset` is subtracted when a trimmed encode is used.",
-  "hero": { "src": "/media/rovie-estates.mp4", "offset": 0, "loopStart": 0, "loopEnd": 7.3 },
-  "story": { "src": "/media/rovie-estates.mp4", "offset": 0 },
+  "optimized": true,
+  "note": "story.mp4 and hero.mp4 were re-encoded with tools/encode-video.html (WebCodecs). Chapter times are seconds in the ORIGINAL file; `offset` is subtracted for trimmed encodes. `full` keeps the original (with audio) for the film player.",
+  "hero": { "src": "/media/hero.mp4", "offset": 0, "loopStart": 0, "loopEnd": 7.3 },
+  "story": { "src": "/media/story.mp4", "offset": 7.4 },
   "full": { "src": "/media/rovie-estates.mp4", "offset": 0 }
 }

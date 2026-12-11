@@ -22,6 +22,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  font-optical-sizing: auto;
   overflow-x: clip;
 }
 
@@ -138,14 +140,14 @@ button {
 .h3 {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: -0.012em;
+  letter-spacing: var(--track-heading);
   text-wrap: balance;
 }
 
 .display {
   font-size: var(--fs-hero);
   line-height: var(--lh-display);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-display);
 }
 
 .h1 {
@@ -212,6 +214,7 @@ button {
 
 .small {
   font-size: var(--fs-small);
+  letter-spacing: var(--track-small);
 }
 
 .muted {
@@ -226,7 +229,7 @@ button {
   font-size: var(--fs-small);
   font-weight: 600;
   color: var(--accent);
-  letter-spacing: 0.01em;
+  letter-spacing: var(--track-small);
 }
 
 .eyebrow::before {
@@ -366,13 +369,19 @@ button {
   white-space: nowrap;
   isolation: isolate;
   overflow: hidden;
-  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out),
-    background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur) var(--ease-out),
+    background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .btn:active {
   transform: scale(var(--press-scale));
+}
+
+.btn:disabled {
+  cursor: progress;
+  opacity: 0.75;
 }
 
 /* Brand gold: the existing site's metallic gradient, with a sheen on hover. */
@@ -383,7 +392,7 @@ button {
   background-size: 160% 100%;
   background-position: 0% 50%;
   box-shadow: var(--shadow-gold), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition: background-position 700ms var(--ease-out), transform var(--dur-fast) var(--ease-out),
+  transition: background-position 700ms var(--ease-out), transform var(--dur-press) var(--ease-out),
     box-shadow var(--dur) var(--ease-out);
 }
 
@@ -513,10 +522,29 @@ button {
   transition: background-size 520ms var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .text-link:hover .text-link__label {
+    animation: underline-redraw 640ms var(--ease-in-out);
+  }
+}
+
+/* The line leaves to the right and draws back in from the left. */
+@keyframes underline-redraw {
+  0% {
+    background-size: 100% 1px;
+    background-position: 100% 100%;
+  }
+  45% {
     background-size: 0% 1px;
     background-position: 100% 100%;
+  }
+  55% {
+    background-size: 0% 1px;
+    background-position: 0% 100%;
+  }
+  100% {
+    background-size: 100% 1px;
+    background-position: 0% 100%;
   }
 }
 
@@ -560,13 +588,13 @@ button {
 
 /* ---------- Page transition ---------- */
 .page-enter {
-  animation: page-in 640ms var(--ease-out) both;
+  animation: page-in var(--dur-slow) var(--ease-out) both;
 }
 
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -575,13 +603,23 @@ button {
 }
 
 /* ---------- Reduced motion ---------- */
+/* Reduced motion means gentler, not none: movement goes, short fades stay. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    transition-duration: 120ms !important;
     scroll-behavior: auto !important;
+  }
+  .page-enter {
+    animation: page-fade 200ms ease both !important;
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
   }
 }

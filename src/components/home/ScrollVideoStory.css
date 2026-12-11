@@ -11,6 +11,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh; /* small viewport: no jump when mobile browser bars show/hide */
   overflow: hidden;
 }
 
@@ -63,6 +64,14 @@
     linear-gradient(to top, rgba(12, 10, 8, 0.75), transparent 40%);
 }
 
+.story__dip {
+  position: absolute;
+  inset: 0;
+  background: #050403;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .story__ui {
   position: relative;
   height: 100%;
@@ -89,11 +98,13 @@
   gap: 1rem;
   opacity: 0;
   visibility: hidden;
+  filter: blur(8px);
 }
 
 .story__chapter.is-first {
   opacity: 1;
   visibility: visible;
+  filter: blur(0px);
 }
 
 .story__chapter p:last-child {
@@ -149,8 +160,7 @@
   inset: 0;
   background: var(--gold-gradient);
   transform-origin: 0 50%;
-  /* Each bar fills across its quarter of the overall progress. */
-  transform: scaleX(clamp(0, calc(var(--story-progress, 0) * 4 - var(--i)), 1));
+  transform: scaleX(0);
 }
 
 /* ---------- Stacked story (mobile, reduced motion, slow networks) ---------- */
@@ -206,5 +216,49 @@
   }
   .story__list li:nth-child(even) .story__list-media {
     order: 0;
+  }
+}
+
+/* ---------- Scrub story on phones and small tablets ---------- */
+@media (max-width: 760px) {
+  .story--scrub {
+    height: calc(100svh + var(--chapters) * 95svh);
+  }
+  .story__shade {
+    background: linear-gradient(to top, rgba(12, 10, 8, 0.92) 0%, rgba(12, 10, 8, 0.55) 45%, rgba(12, 10, 8, 0.15) 75%, rgba(12, 10, 8, 0.45) 100%);
+  }
+  .story__ui {
+    padding-top: calc(var(--header-h) + 0.75rem);
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+  .story__chapters {
+    align-self: end;
+    margin-bottom: 1.5rem;
+  }
+  .story__chapter {
+    gap: 0.6rem;
+  }
+  .story__chapter .h2 {
+    font-size: clamp(1.9rem, 1.4rem + 3vw, 2.5rem);
+  }
+  .story__chapter p:last-child {
+    font-size: var(--fs-small);
+  }
+  .story__footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .story__progress {
+    width: 100%;
+    gap: 0.5rem;
+  }
+  .story__progress li {
+    font-size: 0.6875rem;
+    letter-spacing: var(--track-caption);
+  }
+  .story__footer .btn {
+    align-self: flex-start;
+    min-height: 44px;
   }
 }

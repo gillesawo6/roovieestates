@@ -72,6 +72,12 @@ export const primaryNav = [
   { label: 'About', to: routes.about },
 ];
 
+/** Desktop "More" dropdown (the live site grouped Rovie Hotel under "Others"). */
+export const moreNav = [
+  { label: 'Careers', description: 'Join our team in Buea', to: routes.careers },
+  { label: 'Our location', description: 'Map and directions to Molyko', to: routes.location },
+];
+
 export const fullNav = [
   { label: 'Home', to: routes.home },
   { label: 'About us', to: routes.about },

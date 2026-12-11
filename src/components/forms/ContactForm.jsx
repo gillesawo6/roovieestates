@@ -4,11 +4,21 @@ import { business } from '../../data/site';
 import { Button } from '../ui/Button';
 import { Consent, Field, PhoneField, isEmail, isPhone } from './Fields';
 import { submitForm } from './submit';
+import { useFieldValidation } from './useFieldValidation';
+
+const RULES = {
+  First_Name: (v) => (v.trim() ? '' : 'Please enter your first name.'),
+  Last_Name: (v) => (v.trim() ? '' : 'Please enter your last name.'),
+  Address: (v) => (v.trim() ? '' : 'Please enter your address.'),
+  Email_Address: (v) => (isEmail(v.trim()) ? '' : 'Please enter a valid email address, like name@domain.com.'),
+  Phone_Number: (v) => (isPhone(v) ? '' : 'Please enter a phone number we can reach you on.'),
+  Privacy_Policy: (v) => (v ? '' : 'Please tick the box to let us use your details to reply.'),
+};
 
 /** Contact form — same fields as the existing "Contact Us Form". */
 export function ContactForm({ initialMessage = '' }) {
   const formRef = useRef(null);
-  const [errors, setErrors] = useState({});
+  const { errors, onBlur, onChange, validateAll } = useFieldValidation(RULES);
   const [status, setStatus] = useState({ state: 'idle' });
 
   const onSubmit = async (e) => {
@@ -16,18 +26,8 @@ export function ContactForm({ initialMessage = '' }) {
     const form = formRef.current;
     const data = new FormData(form);
     const v = (k) => String(data.get(k) || '').trim();
-    const next = {};
-    if (!v('First_Name')) next.First_Name = 'Please enter your first name.';
-    if (!v('Last_Name')) next.Last_Name = 'Please enter your last name.';
-    if (!v('Address')) next.Address = 'Please enter your address.';
-    if (!isEmail(v('Email_Address'))) next.Email_Address = 'Please enter a valid email address, like name@domain.com.';
-    if (!isPhone(v('Phone_Number'))) next.Phone_Number = 'Please enter a phone number we can reach you on.';
-    if (!data.get('Privacy_Policy')) next.Privacy_Policy = 'Please tick the box to let us use your details to reply.';
-    setErrors(next);
-    if (Object.keys(next).length) {
+    if (Object.keys(validateAll(form)).length) {
       setStatus({ state: 'idle' });
-      const first = Object.keys(next)[0];
-      form.elements.namedItem(first === 'attachment' ? 'attachment[]' : first)?.focus();
       return;
     }
 
@@ -52,7 +52,7 @@ export function ContactForm({ initialMessage = '' }) {
   };
 
   return (
-    <form ref={formRef} className="form" onSubmit={onSubmit} noValidate aria-describedby="contact-required">
+    <form ref={formRef} className="form" onSubmit={onSubmit} onBlur={onBlur} onChange={onChange} noValidate aria-describedby="contact-required">
       <p id="contact-required" className="field__hint">
         Fields marked * are required.
       </p>
@@ -85,14 +85,14 @@ export function ContactForm({ initialMessage = '' }) {
       <div role="status" aria-live="polite">
         {status.state === 'sent' && (
           <p className="form-status form-status--success">
-            <CheckCircle2 size={18} aria-hidden="true" /> Thank you — your message has been sent. Our staff will get back to you.
+            <CheckCircle2 size={18} aria-hidden="true" /> Thank you. Your message has been sent, and our staff will get back to you.
           </p>
         )}
         {status.state === 'email' && (
           <p className="form-status form-status--info">
             <Mail size={18} aria-hidden="true" />
             <span>
-              Your email app should now open with your message ready — press send to deliver it. If nothing opened, email{' '}
+              Your email app should now open with your message ready. Press send to deliver it. If nothing opened, email{' '}
               <a className="inline-link" href={business.email.href}>
                 {business.email.display}
               </a>{' '}

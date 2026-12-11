@@ -3,6 +3,7 @@ import { emblem } from '../lib/media';
 import { Seo } from '../components/ui/Seo';
 import { Button } from '../components/ui/Button';
 import { Link } from 'react-router-dom';
+import { Spotlight } from '../components/motion/Spotlight';
 import './pages.css';
 
 export default function NotFound() {
@@ -10,6 +11,7 @@ export default function NotFound() {
     <>
       <Seo title="Page not found" path="/404" noindex />
       <section className="type-hero tone-dark" aria-labelledby="nf-title">
+        <Spotlight />
         <img className="type-hero__emblem" src={emblem} alt="" aria-hidden="true" width="210" height="210" />
         <div className="wrap page-hero__inner">
           <p className="eyebrow" style={{ color: 'var(--gold)' }}>

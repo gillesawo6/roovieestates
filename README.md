@@ -55,6 +55,31 @@ assets/                 ← the original asset folder, untouched
 public/media/           ← property film
 ```
 
+## Interaction system
+
+One timing system in `src/styles/tokens.css`, mirrored for GSAP in `src/lib/gsap.js` (`MOTION`): press feedback
+100–160ms, hover ~180ms, dropdowns ~240ms, menus/drawers ~480ms, editorial reveals ~900ms+. Entrances use a strong
+ease-out, on-screen movement ease-in-out, and exits are faster than entrances. Movement-based hover effects only run
+for precise pointers (`@media (hover: hover) and (pointer: fine)`).
+
+| Piece | Where | Notes |
+|---|---|---|
+| Smooth scrolling | `motion/SmoothScroll.jsx` | Lenis on mouse/trackpad only, driven by GSAP's ticker; native scrolling on touch and reduced motion |
+| Scroll reveals | `motion/Reveal.jsx`, `SplitReveal.jsx` | `variant` up/fade/clip/scale, `stagger`, `exit` (scrubbed fade-out leaving the top), `enter={false}` |
+| Parallax | `motion/Parallax.jsx` | photographs only, halved on touch, off under reduced motion |
+| Magnetic buttons | `motion/Magnetic.jsx` via `<Button magnetic>` | limited travel, icon leads, elastic settle from the current position |
+| Cursor spotlight | `motion/Spotlight.jsx` | dark sections only (hero, film, services, CTA, footer, a few dark heroes) |
+| Cursor label | `motion/CursorLabel.jsx` | "View" over gallery photos, "Drag" over the photo rail |
+| Drag rail | `motion/useDragScroll.js` | mouse drag with 10px hysteresis, momentum projection, snaps to a photo |
+| Tilt | `motion/TiltCard.jsx` | rail photos only |
+| Dividers | `motion/Divider.jsx` | gold hairlines that draw in |
+| "More" dropdown | `layout/NavDropdown.jsx` | disclosure pattern, arrow keys, Escape, outside click, hover intent |
+| Section nav | `ui/SectionNav.jsx` | sticky scrollspy on Rooms and Amenities |
+| Hover-reveal list | `ui/HoverRevealList.jsx` | services index; photo follows the cursor, inline thumbnails on touch |
+
+Reduced motion keeps short fades but removes movement, parallax, magnetic/tilt/spotlight and the scroll-scrubbed
+film. `prefers-reduced-transparency` makes glass solid; `prefers-contrast: more` strengthens borders and muted text.
+
 ## Brand
 
 The gold comes from the existing site's stylesheet, not a guess: `#d9c479` (primary), and the metallic gradient
@@ -86,8 +111,17 @@ The old WordPress forms posted to PHP on the old server. This static build has n
   motion, Data Saver and slow connections get stacked chapters with stills and an opt-in "Watch the film" player.
 - **Other Services hero:** plays the whole film.
 
-**Recommended:** run `npm run media:video` to create small, scrub-friendly encodes (`hero.mp4`, `story.mp4`,
-`full.mp4`) and switch the site to them automatically. It needs ffmpeg, either on your PATH or via the bundled
+**Already done in the browser:** the original film has only one key frame every 10 seconds, which made every
+scroll-scrub seek take 100–370 ms (visible stutter). `public/media/story.mp4` (6.2 MB, a key frame every 0.25 s) and
+`public/media/hero.mp4` (1 MB, the 7.3 s exterior loop) were re-encoded with WebCodecs using the dev-only tool
+`tools/encode-video.html` (run `npm run dev`, start a local save endpoint, open `/tools/encode-video.html`).
+Measured seek time dropped to ~8 ms average (21 ms worst), so scrubbing keeps up with a 60 Hz display in either
+direction. The scrub engine (`ScrollVideoStory.jsx`) loads the whole walkthrough into memory before scrubbing, keeps
+one seek in flight, and follows the scroll with a speed-capped critically damped curve, so even a fling plays as a
+smooth fast-forward rather than a jump.
+
+**Optional ffmpeg path:** `npm run media:video` produces equivalent encodes (`hero.mp4`, `story.mp4`, `full.mp4`)
+and rewrites `src/data/video.json`. It needs ffmpeg, either on your PATH or via the bundled
 `ffmpeg-static` package once its download script is allowed:
 
 ```bash
@@ -96,8 +130,9 @@ npm rebuild ffmpeg-static
 npm run media:video
 ```
 
-Until then, 3G-class connections see photographs instead of video, because the original file's bitrate is too high
-for them. Add `?media=full` or `?media=lite` to any URL to test either path.
+Video plays by default. It is skipped only for visitors with Data Saver on or on a 2G-class connection, and under
+reduced motion, where photographs and an opt-in film player are shown instead. Add `?media=full` or `?media=lite` to
+any URL to test either path.
 
 ## Deploying
 

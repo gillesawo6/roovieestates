@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { Picture } from './Picture';
 import { TiltCard } from '../motion/TiltCard';
+import { CursorLabel } from '../motion/CursorLabel';
+import { useDragScroll } from '../motion/useDragScroll';
 import { useSmoothScroll } from '../motion/SmoothScroll';
 import { gsap, prefersReducedMotion, useGSAP } from '../../lib/gsap';
 
@@ -21,6 +23,7 @@ export function ImageGallery({ images, pattern = 'editorial', label = 'Photo gal
 
   const go = useCallback((dir) => setIndex((i) => (i + dir + count) % count), [count]);
   const isRail = pattern === 'rail';
+  useDragScroll(gridRef, { itemSelector: '.gallery__item', enabled: isRail });
 
   const scrollRail = (dir) => {
     const rail = gridRef.current;
@@ -51,17 +54,24 @@ export function ImageGallery({ images, pattern = 'editorial', label = 'Photo gal
     if (e.key === 'ArrowLeft') go(-1);
   };
 
+  // One entrance for the whole group: a short clip-wipe cascade, not every tile flying in.
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      gsap.from(gridRef.current.children, {
-        y: 50,
-        autoAlpha: 0,
-        duration: 1.1,
-        ease: 'expo.out',
-        stagger: { each: 0.06, from: 'start' },
-        scrollTrigger: { trigger: gridRef.current, start: 'top 82%', once: true },
-      });
+      gsap.fromTo(
+        gridRef.current.children,
+        { clipPath: 'inset(18% 0% 0% 0%)', autoAlpha: 0, y: 28 },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          autoAlpha: 1,
+          y: 0,
+          duration: 1.1,
+          ease: 'expo.out',
+          stagger: { each: 0.055, from: 'start' },
+          clearProps: 'clipPath,transform',
+          scrollTrigger: { trigger: gridRef.current, start: 'top 84%', once: true },
+        },
+      );
     },
     { scope: gridRef },
   );
@@ -78,7 +88,7 @@ export function ImageGallery({ images, pattern = 'editorial', label = 'Photo gal
           </button>
         </div>
       )}
-      <ul role="list" ref={gridRef} className={`gallery gallery--${pattern}`} aria-label={label} data-lenis-prevent-wheel={isRail ? '' : undefined}>
+      <ul role="list" ref={gridRef} className={`gallery gallery--${pattern}`} aria-label={label}>
         {images.map((img, i) => {
           const button = (
             <button
@@ -107,6 +117,7 @@ export function ImageGallery({ images, pattern = 'editorial', label = 'Photo gal
           );
         })}
       </ul>
+      <CursorLabel hostRef={gridRef} label={isRail ? 'Drag' : 'View'} selector={isRail ? undefined : '.gallery__button'} />
 
       <dialog
         ref={dialogRef}

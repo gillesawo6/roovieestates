@@ -49,10 +49,10 @@ export default function Offers() {
             {content.rooms.categories.map((c) => (
               <li key={c.label} className="room-index__item">
                 <span className="room-index__count">{c.count}</span>
-                <h3 className="room-index__label">
-                  {c.label}
-                  <span className="room-index__note">Rate on request — call or message us with your dates</span>
-                </h3>
+                <div>
+                  <h3 className="room-index__label">{c.label}</h3>
+                  <p className="room-index__note">Rate on request. Call or message us with your dates.</p>
+                </div>
                 <TextLink to={`${routes.contact}?enquiry=${encodeURIComponent(`Rates for ${c.label}`)}`} aria-label={`Ask about rates for ${c.label.toLowerCase()}`}>
                   Ask about this rate
                 </TextLink>

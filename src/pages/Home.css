@@ -152,15 +152,19 @@
   transition: transform 500ms var(--ease-out);
 }
 
-.douala-note:hover svg {
-  transform: translate(4px, -4px);
+@media (hover: hover) and (pointer: fine) {
+  .douala-note:hover svg {
+    transform: translate(4px, -4px);
+  }
 }
 
-.douala-note:hover .douala-note__text {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: var(--gold);
+@media (hover: hover) and (pointer: fine) {
+  .douala-note:hover .douala-note__text {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--gold);
+  }
 }
 
 /* ---------- Inside the apartments ---------- */
@@ -241,5 +245,248 @@
   .contact-teaser__text,
   .contact-teaser__media {
     grid-column: 1 / -1;
+  }
+}
+
+/* =========================================================
+   Refinement pass — new homepage chapters
+   ========================================================= */
+
+.intro__text .text-link {
+  margin-top: 0.5rem;
+}
+
+/* Amenities footer: drawn divider then the Douala note + CTA */
+.amenities-tour__footer {
+  margin-top: clamp(5rem, 8vw, 8rem);
+  padding-top: 0;
+  border-top: 0;
+  display: grid;
+  gap: 2.5rem;
+}
+
+.amenities-tour__footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+/* ---------- Accommodation ---------- */
+.accommodation {
+  /* clip (not hidden) so the sticky heading still sticks to the viewport */
+  overflow: clip;
+}
+
+.accommodation__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 0.4rem + 2vw, 2.5rem);
+  row-gap: 3rem;
+  align-items: start;
+}
+
+.accommodation__head {
+  grid-column: 1 / 6;
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  position: sticky;
+  top: calc(var(--header-h) + 2rem);
+}
+
+.accommodation__index {
+  grid-column: 7 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.accommodation__index li {
+  border-bottom: 1px solid var(--border);
+}
+
+.accommodation__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 0.35fr) 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: clamp(1.25rem, 2.4vw, 1.9rem);
+  isolation: isolate;
+}
+
+.accommodation__row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -1rem;
+  z-index: -1;
+  border-radius: var(--radius);
+  background: var(--hover-tint);
+  opacity: 0;
+  transform: scaleY(0.8);
+  transition: opacity var(--dur-fast) ease, transform var(--dur) var(--ease-out);
+}
+
+.accommodation__count {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 2rem + 3vw, 5.25rem);
+  line-height: 0.9;
+  color: var(--gold-ink);
+  font-variant-numeric: lining-nums;
+  transition: transform 520ms var(--ease-out);
+}
+
+.accommodation__label {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: 1.1;
+  letter-spacing: var(--track-heading);
+}
+
+.accommodation__row svg {
+  color: var(--accent);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .accommodation__row:hover::before {
+    opacity: 1;
+    transform: none;
+  }
+  .accommodation__row:hover .accommodation__count {
+    transform: translateX(8px);
+  }
+  .accommodation__row:hover svg {
+    transform: translate(3px, -3px);
+  }
+}
+
+.accommodation__rail {
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+
+@media (max-width: 1023px) {
+  .accommodation__head,
+  .accommodation__index {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+
+/* ---------- Services preview (dark) ---------- */
+.services-preview .section-head .lead {
+  color: var(--text-muted);
+}
+
+/* ---------- Offers preview ---------- */
+.offers-preview {
+  background: var(--bg);
+}
+
+.offers-preview__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 0.4rem + 2vw, 2.5rem);
+  row-gap: 2.5rem;
+  align-items: end;
+}
+
+.offers-preview__head {
+  grid-column: 1 / 6;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.offers-preview__cards {
+  grid-column: 7 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.offer-card {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  padding: clamp(1.4rem, 2.5vw, 2rem);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-soft);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+
+.offer-card:active {
+  transform: scale(0.985);
+}
+
+.offer-card__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: 1.1;
+}
+
+.offer-card__text {
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+}
+
+.offer-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-size: var(--fs-small);
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.offer-card__link svg {
+  transition: transform var(--dur) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .offer-card:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 #fff, var(--shadow-lift);
+  }
+  .offer-card:hover .offer-card__link svg {
+    transform: translate(3px, -3px);
+  }
+}
+
+.offers-preview__call {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  display: grid;
+  gap: 1.5rem;
+}
+
+.offers-preview__call-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.offers-preview__call-row p {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.9rem);
+}
+
+@media (max-width: 1023px) {
+  .offers-preview__head,
+  .offers-preview__cards {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .offers-preview__cards {
+    grid-template-columns: 1fr;
   }
 }

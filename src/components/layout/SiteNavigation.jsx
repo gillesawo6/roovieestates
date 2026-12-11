@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
-import { business, fullNav, primaryNav, rovieHotel, routes } from '../../data/site';
+import { business, fullNav, moreNav, primaryNav, rovieHotel, routes } from '../../data/site';
 import { logoTransparent, photos, frames } from '../../lib/media';
 import { Picture } from '../ui/Picture';
 import { Button } from '../ui/Button';
 import { useSmoothScroll } from '../motion/SmoothScroll';
+import { NavDropdown } from './NavDropdown';
 import './SiteNavigation.css';
 
 /** Preview photograph shown beside each menu entry. */
@@ -20,13 +21,15 @@ const MENU_PREVIEW = {
   [routes.contact]: photos.rooftopTerrace,
 };
 
-function useHeaderState(menuOpen) {
+function useHeaderState(menuOpen, progressRef) {
   const [state, setState] = useState({ scrolled: false, hidden: false });
   useEffect(() => {
     let lastY = window.scrollY;
     let ticking = false;
     const update = () => {
       const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max).toFixed(4) : 0})`;
       const goingDown = y > lastY + 4;
       const goingUp = y < lastY - 4;
       setState((prev) => {
@@ -48,7 +51,7 @@ function useHeaderState(menuOpen) {
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [progressRef]);
   return { ...state, hidden: state.hidden && !menuOpen };
 }
 
@@ -60,7 +63,7 @@ function useLinkIndicator(listRef, pathname) {
     setIndicator({ x: el.offsetLeft, w: el.offsetWidth, visible: true });
   }, []);
   const reset = useCallback(() => {
-    moveTo(listRef.current?.querySelector('a[aria-current="page"]'));
+    moveTo(listRef.current?.querySelector(':scope > li > a[aria-current="page"], :scope > li .nav-dropdown__trigger.is-active'));
   }, [listRef, moveTo]);
   useLayoutEffect(() => {
     reset();
@@ -79,13 +82,19 @@ export function SiteNavigation() {
   const [open, setOpen] = useState(false);
   const [everOpened, setEverOpened] = useState(false);
   const [preview, setPreview] = useState(routes.home);
-  const { scrolled, hidden } = useHeaderState(open);
+  const progressRef = useRef(null);
+  const { scrolled, hidden } = useHeaderState(open, progressRef);
   const listRef = useRef(null);
   const menuRef = useRef(null);
   const toggleRef = useRef(null);
   const { lenis } = useSmoothScroll();
   const { indicator, moveTo, reset } = useLinkIndicator(listRef, pathname);
   const isHome = pathname === '/';
+
+  // Let sticky page chrome (e.g. SectionNav) know whether the header is on screen.
+  useEffect(() => {
+    document.documentElement.dataset.header = hidden ? 'hidden' : 'shown';
+  }, [hidden]);
 
   const close = useCallback((restoreFocus = true) => {
     setOpen(false);
@@ -166,6 +175,17 @@ export function SiteNavigation() {
                   </NavLink>
                 </li>
               ))}
+              <li>
+                <NavDropdown
+                  label="More"
+                  items={moreNav}
+                  extra={{
+                    heading: 'Also in Douala',
+                    items: [{ label: 'Rovie Hotel, Ndogpassi', description: 'Near Douala Airport', to: rovieHotel.path }],
+                  }}
+                  onHover={moveTo}
+                />
+              </li>
             </ul>
             <span
               className="nav-indicator"
@@ -205,6 +225,7 @@ export function SiteNavigation() {
             </button>
           </div>
         </div>
+        <span ref={progressRef} className="site-header__progress" aria-hidden="true" />
       </header>
 
       <div

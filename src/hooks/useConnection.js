@@ -1,13 +1,11 @@
-import videoManifest from '../data/video.json';
-
 /**
  * Decides whether heavy media (video) should load.
- * Respects Data Saver and slow connections, which matter on mobile networks.
  *
- * - Data Saver or 2G: never.
- * - 3G-class: only once the optimised, low-bitrate encodes exist
- *   (`npm run media:video`); the original file is ~1.8 Mbit/s.
- * - Testing override: add `?media=full` or `?media=lite` to the URL.
+ * Video is on by default — the hero film and the scroll-scrubbed walkthrough
+ * are core to the experience. It is only skipped when the visitor has asked to
+ * save data (Data Saver) or is on a 2G-class connection.
+ *
+ * Testing override: add `?media=full` or `?media=lite` to the URL.
  */
 export function canLoadRichMedia() {
   if (typeof navigator === 'undefined') return false;
@@ -17,7 +15,5 @@ export function canLoadRichMedia() {
   const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   if (!c) return true; // Safari/Firefox don't expose this; assume OK.
   if (c.saveData) return false;
-  if (['slow-2g', '2g'].includes(c.effectiveType)) return false;
-  if (c.effectiveType === '3g') return videoManifest.optimized === true;
-  return true;
+  return !['slow-2g', '2g'].includes(c.effectiveType);
 }

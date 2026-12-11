@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { routes } from '../data/site';
+import { services } from '../data/services';
 import { frames, photos, posters, video } from '../lib/media';
 import { canLoadRichMedia } from '../hooks/useConnection';
 import { useReducedMotion } from '../hooks/useMediaQuery';
@@ -8,10 +9,12 @@ import { Seo } from '../components/ui/Seo';
 import { Picture } from '../components/ui/Picture';
 import { Button } from '../components/ui/Button';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
+import { HoverRevealList } from '../components/ui/HoverRevealList';
 import { VideoDialog } from '../components/ui/VideoDialog';
 import { CtaBand } from '../components/ui/CtaBand';
 import { Reveal } from '../components/motion/Reveal';
 import { SplitReveal } from '../components/motion/SplitReveal';
+import { Spotlight } from '../components/motion/Spotlight';
 import './pages.css';
 
 const FEATURED = [
@@ -20,7 +23,7 @@ const FEATURED = [
     size: 'large',
     eyebrow: 'Roof top bar',
     title: 'Drinks on the terrace, high above Molyko',
-    text: 'The rooftop bar and restaurant are part of the building — a short ride in the panoramic elevator from your apartment.',
+    text: 'The rooftop bar and restaurant are part of the building, a short ride in the panoramic elevator from your apartment.',
     image: photos.rooftopTerrace,
     alt: 'Rooftop bar terrace with palms, red and teal umbrellas and the Rovie Estates sign',
   },
@@ -44,29 +47,10 @@ const FEATURED = [
   },
 ];
 
-const INDEX = [
-  {
-    id: 'beauty-and-spa',
-    title: 'Beauty and Spa',
-    text: 'Spa and beauty services inside the building, for time to unwind without going anywhere.',
-    image: photos.spa,
-    alt: 'Guests relaxing during a spa treatment',
-  },
-  {
-    id: 'restaurant',
-    title: 'Restaurant',
-    text: 'Restaurants and bars at the terrace mean a good meal is never far from your door.',
-    image: photos.restaurant,
-    alt: 'Restaurant dining room with wooden tables and pendant lights',
-  },
-  {
-    id: 'dry-cleaning',
-    title: 'Dry Cleaning Services',
-    text: 'Dry cleaning keeps your clothes ready for meetings, events and longer stays.',
-    image: photos.dryCleaning,
-    alt: 'Freshly dry-cleaned shirts on hangers',
-  },
-];
+/** The remaining services, each row opening a pre-filled enquiry. Anchors match the homepage links. */
+const INDEX = services
+  .filter((s) => !FEATURED.some((f) => f.id === s.id))
+  .map((s) => ({ ...s, anchor: s.id, to: `${routes.contact}?enquiry=${encodeURIComponent(s.title)}` }));
 
 function ServicesHero({ onWatch }) {
   const reduced = useReducedMotion();
@@ -110,13 +94,14 @@ function ServicesHero({ onWatch }) {
         )}
       </div>
       <div className="page-hero__shade" aria-hidden="true" />
+      <Spotlight size={880} />
       <div className="wrap page-hero__inner">
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Other Services' }]} />
         <SplitReveal as="h1" id="services-title" trigger="load" delay={0.2} className="h1 on-media page-hero__title">
           Other <em>services</em>
         </SplitReveal>
         <p className="page-hero__tagline">
-          Beauty and spa, a gym, a swimming pool, the rooftop bar, a restaurant and dry cleaning — all within the building.
+          Beauty and spa, a gym, a swimming pool, the rooftop bar, a restaurant and dry cleaning, all within the building.
         </p>
         <div className="page-hero__extra">
           <Button variant="glass" iconStart={Play} onClick={onWatch}>
@@ -142,10 +127,12 @@ export default function OtherServices() {
 
       <section className="section section--tight" aria-label="Introduction">
         <div className="wrap wrap--narrow">
-          <SplitReveal as="p" className="statement">
-            Our residents can easily access services from different establishments in the building, making their needs within
-            their reach.
-          </SplitReveal>
+          <Reveal enter={false} exit>
+            <SplitReveal as="p" className="statement">
+              Our residents can easily access services from different establishments in the building, making their needs within
+              their reach.
+            </SplitReveal>
+          </Reveal>
         </div>
       </section>
 
@@ -169,25 +156,11 @@ export default function OtherServices() {
       <section className="section section--alt" aria-labelledby="more-services">
         <div className="wrap">
           <div className="section-head">
-            <p className="eyebrow">More services</p>
             <SplitReveal as="h2" id="more-services" className="h2">
               Taken care of, inside and out
             </SplitReveal>
           </div>
-          <Reveal as="ol" role="list" className="service-index" stagger={0.08}>
-            {INDEX.map((s, i) => (
-              <li key={s.id} id={s.id} className="service-index__item">
-                <span className="service-index__num" aria-hidden="true">
-                  {String(i + 4).padStart(2, '0')}
-                </span>
-                <h3 className="service-index__title">{s.title}</h3>
-                <p>{s.text}</p>
-                <div className="service-index__thumb frame frame--zoom">
-                  <Picture src={s.image} alt={s.alt} sizes="(min-width: 760px) 140px, 90vw" />
-                </div>
-              </li>
-            ))}
-          </Reveal>
+          <HoverRevealList items={INDEX} startIndex={FEATURED.length + 1} />
         </div>
       </section>
 

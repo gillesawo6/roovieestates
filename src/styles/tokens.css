@@ -103,13 +103,31 @@
   --clay: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -3px 6px rgba(146, 100, 40, 0.12),
     0 8px 18px -10px rgba(146, 100, 40, 0.45);
 
-  /* ---- Motion ---- */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* ---- Motion ----
+   * One timing system for the whole site (see lib/gsap.js for the GSAP mirror).
+   *   press   100–160ms  button/tap feedback
+   *   fast    ~180ms     hover, colour, small state changes
+   *   base    ~240ms     dropdowns, popovers, small surfaces
+   *   slow    ~480ms     menus, drawers, page entrance
+   *   reveal  ~900ms+    editorial scroll choreography only
+   * Entering/exiting UI uses --ease-out; on-screen movement uses --ease-in-out;
+   * full-screen panels use --ease-drawer. Exits are faster than entrances. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-press: 140ms;
   --dur-fast: 180ms;
-  --dur: 420ms;
-  --dur-slow: 900ms;
+  --dur: 240ms;
+  --dur-slow: 480ms;
+  --dur-reveal: 900ms;
+
+  /* ---- Tracking (size-specific, never one value for all sizes) ---- */
+  --track-display: -0.022em;
+  --track-heading: -0.012em;
+  --track-body: 0;
+  --track-small: 0.008em;
+  --track-caption: 0.02em;
 }
 
 @media (max-width: 760px) {
@@ -131,4 +149,26 @@
   --focus-ring: var(--gold);
   --hover-tint: rgba(217, 196, 121, 0.1);
   color: var(--text);
+}
+
+/* Accessibility preferences beyond motion */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-dark: rgba(18, 16, 14, 0.96);
+    --glass-light: rgba(252, 250, 246, 0.98);
+    --glass-blur: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: rgba(23, 21, 18, 0.45);
+    --border-strong: rgba(23, 21, 18, 0.7);
+    --muted: #3f3a33;
+    --glass-edge: rgba(255, 255, 255, 0.6);
+  }
+  .tone-dark {
+    --border: rgba(247, 243, 236, 0.45);
+    --text-muted: #ddd5c7;
+  }
 }

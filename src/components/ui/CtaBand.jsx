@@ -6,6 +6,7 @@ import { Button, TextLink } from './Button';
 import { Parallax } from '../motion/Parallax';
 import { SplitReveal } from '../motion/SplitReveal';
 import { Reveal } from '../motion/Reveal';
+import { Spotlight } from '../motion/Spotlight';
 
 /** "Book a Room Today!" — the closing call to action used across the existing site. */
 export function CtaBand({ image = photos.goldSofaLounge, imageAlt = '', title = content.bookCta.title, text = content.bookCta.text }) {
@@ -17,9 +18,9 @@ export function CtaBand({ image = photos.goldSofaLounge, imageAlt = '', title = 
         </div>
       </Parallax>
       <div className="cta-band__shade" aria-hidden="true" />
+      <Spotlight size={820} />
       <div className="wrap cta-band__inner">
         <div className="cta-band__copy">
-          <p className="eyebrow">Reservations</p>
           <SplitReveal as="h2" id="cta-title" className="h1 on-media">
             {title}
           </SplitReveal>

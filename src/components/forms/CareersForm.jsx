@@ -4,14 +4,30 @@ import { business } from '../../data/site';
 import { Button } from '../ui/Button';
 import { Consent, Field, FileField, PhoneField, isEmail, isPhone } from './Fields';
 import { submitForm } from './submit';
+import { useFieldValidation } from './useFieldValidation';
 
 const ACCEPT = '.doc,.docx,.pdf,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const MAX_BYTES = 10 * 1024 * 1024;
 
+const RULES = {
+  First_Name: (v) => (v.trim() ? '' : 'Please enter your first name.'),
+  Last_Name: (v) => (v.trim() ? '' : 'Please enter your last name.'),
+  Email_Address: (v) => (isEmail(v.trim()) ? '' : 'Please enter a valid email address, like name@domain.com.'),
+  Phone_Number: (v) => (isPhone(v) ? '' : 'Please enter a phone number we can reach you on.'),
+  Position_Applying_For: (v) => (v.trim() ? '' : 'Please tell us which position you are applying for.'),
+  'attachment[]': (file) => {
+    if (!file || !file.size) return 'Please attach your resume.';
+    if (!/\.(docx?|pdf)$/i.test(file.name)) return 'Please attach a .doc, .docx or .pdf file.';
+    if (file.size > MAX_BYTES) return 'Your file is larger than 10MB. Please attach a smaller file.';
+    return '';
+  },
+  Privacy_Policy: (v) => (v ? '' : 'Please tick the box to let us use your details to review your application.'),
+};
+
 /** Careers application — same fields as the existing "Careers Form". */
 export function CareersForm() {
   const formRef = useRef(null);
-  const [errors, setErrors] = useState({});
+  const { errors, onBlur, onChange, validateAll } = useFieldValidation(RULES);
   const [fileName, setFileName] = useState('');
   const [status, setStatus] = useState({ state: 'idle' });
 
@@ -21,21 +37,8 @@ export function CareersForm() {
     const data = new FormData(form);
     const v = (k) => String(data.get(k) || '').trim();
     const file = data.get('attachment[]');
-    const next = {};
-    if (!v('First_Name')) next.First_Name = 'Please enter your first name.';
-    if (!v('Last_Name')) next.Last_Name = 'Please enter your last name.';
-    if (!isEmail(v('Email_Address'))) next.Email_Address = 'Please enter a valid email address, like name@domain.com.';
-    if (!isPhone(v('Phone_Number'))) next.Phone_Number = 'Please enter a phone number we can reach you on.';
-    if (!v('Position_Applying_For')) next.Position_Applying_For = 'Please tell us which position you are applying for.';
-    if (!file || !file.size) next.attachment = 'Please attach your resume.';
-    else if (!/\.(docx?|pdf)$/i.test(file.name)) next.attachment = 'Please attach a .doc, .docx or .pdf file.';
-    else if (file.size > MAX_BYTES) next.attachment = 'Your file is larger than 10MB. Please attach a smaller file.';
-    if (!data.get('Privacy_Policy')) next.Privacy_Policy = 'Please tick the box to let us use your details to review your application.';
-    setErrors(next);
-    if (Object.keys(next).length) {
+    if (Object.keys(validateAll(form)).length) {
       setStatus({ state: 'idle' });
-      const first = Object.keys(next)[0];
-      form.elements.namedItem(first === 'attachment' ? 'attachment[]' : first)?.focus();
       return;
     }
 
@@ -65,7 +68,7 @@ export function CareersForm() {
   };
 
   return (
-    <form ref={formRef} className="form" onSubmit={onSubmit} noValidate encType="multipart/form-data">
+    <form ref={formRef} className="form" onSubmit={onSubmit} onBlur={onBlur} onChange={onChange} noValidate encType="multipart/form-data">
       <p className="field__hint">Fields marked * are required.</p>
       <div className="form__row">
         <Field label="First name" name="First_Name" required autoComplete="given-name" error={errors.First_Name} />
@@ -97,7 +100,7 @@ export function CareersForm() {
         required
         hint="Accepted file formats: .doc, .docx, .pdf · Max: 10MB"
         fileName={fileName}
-        error={errors.attachment}
+        error={errors['attachment[]']}
         onChange={(e) => setFileName(e.target.files?.[0]?.name || '')}
       />
       <Field label="Message" name="Message" as="textarea" placeholder="Enter your message here" />
@@ -106,7 +109,7 @@ export function CareersForm() {
       <div role="status" aria-live="polite">
         {status.state === 'sent' && (
           <p className="form-status form-status--success">
-            <CheckCircle2 size={18} aria-hidden="true" /> Thank you — your application has been sent.
+            <CheckCircle2 size={18} aria-hidden="true" /> Thank you. Your application has been sent.
           </p>
         )}
         {status.state === 'email' && (

@@ -26,8 +26,10 @@
   pointer-events: auto;
 }
 
-.scroll-top:hover {
-  box-shadow: var(--glass-highlight), 0 18px 36px -12px rgba(146, 100, 40, 0.6);
+@media (hover: hover) and (pointer: fine) {
+  .scroll-top:hover {
+    box-shadow: var(--glass-highlight), 0 18px 36px -12px rgba(146, 100, 40, 0.6);
+  }
 }
 
 .scroll-top:active {
@@ -67,8 +69,10 @@
   transition: transform 420ms var(--ease-out);
 }
 
-.scroll-top:hover .scroll-top__icon {
-  transform: translateY(-3px);
+@media (hover: hover) and (pointer: fine) {
+  .scroll-top:hover .scroll-top__icon {
+    transform: translateY(-3px);
+  }
 }
 
 @media (max-width: 760px) {

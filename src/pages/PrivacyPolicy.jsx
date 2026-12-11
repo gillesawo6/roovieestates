@@ -3,6 +3,7 @@ import { privacyPolicy } from '../data/privacy';
 import { Seo } from '../components/ui/Seo';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { SplitReveal } from '../components/motion/SplitReveal';
+import { Spotlight } from '../components/motion/Spotlight';
 import './pages.css';
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -12,6 +13,7 @@ export default function PrivacyPolicy() {
     <>
       <Seo title="Privacy Policy" path={routes.privacy} />
       <section className="type-hero tone-dark" style={{ minHeight: 'clamp(420px, 56svh, 560px)' }} aria-labelledby="pp-title">
+        <Spotlight />
         <div className="wrap page-hero__inner">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Privacy Policy' }]} />
           <SplitReveal as="h1" id="pp-title" trigger="load" className="h1 on-media">

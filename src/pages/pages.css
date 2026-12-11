@@ -431,8 +431,10 @@
   transition: transform 1.2s var(--ease-out);
 }
 
-.service-card:hover .service-card__media img {
-  transform: scale(1.035);
+@media (hover: hover) and (pointer: fine) {
+  .service-card:hover .service-card__media img {
+    transform: scale(1.035);
+  }
 }
 
 .service-card::after {
@@ -651,9 +653,11 @@
   transition: color var(--dur), transform var(--dur) var(--ease-out);
 }
 
-.policy__toc a:hover {
-  color: var(--accent);
-  transform: translateX(4px);
+@media (hover: hover) and (pointer: fine) {
+  .policy__toc a:hover {
+    color: var(--accent);
+    transform: translateX(4px);
+  }
 }
 
 .policy__body {
@@ -713,4 +717,139 @@
 
 .contact-layout > * {
   min-width: 0;
+}
+
+/* =========================================================
+   Refinement pass
+   ========================================================= */
+
+/* Typographic list in place of an icon grid */
+.word-list__label {
+  margin-top: 0.5rem;
+  font-size: var(--fs-caption);
+  font-weight: 650;
+  letter-spacing: var(--track-caption);
+  color: var(--accent);
+}
+
+.word-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 1.15rem + 1.5vw, 2.5rem);
+  line-height: 1.25;
+  letter-spacing: var(--track-heading);
+}
+
+.word-list li::after {
+  content: '·';
+  margin: 0 0.45em;
+  color: var(--gold-deep);
+}
+
+.word-list li:last-child::after {
+  content: none;
+}
+
+/* Amenity chapters: sticky photograph that follows the chapter in view */
+.amenity-chapters {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 0.4rem + 2vw, 2.5rem);
+  align-items: start;
+}
+
+.amenity-chapters__media {
+  grid-column: 1 / 6;
+  position: sticky;
+  top: calc(var(--header-h) + 5rem);
+  aspect-ratio: 4 / 5;
+}
+
+.amenity-chapters__media picture,
+.amenity-chapters__media img {
+  position: absolute;
+  inset: 0;
+}
+
+.amenity-chapters__media picture {
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 600ms ease, transform 1.2s var(--ease-out);
+}
+
+.amenity-chapters__media picture.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.amenity-chapters__body {
+  grid-column: 7 / -1;
+  display: grid;
+  gap: clamp(4rem, 10vh, 7rem);
+  padding-block: 2rem 4rem;
+}
+
+.amenity-chapter {
+  display: grid;
+  gap: 1.5rem;
+  opacity: 0.45;
+  transition: opacity var(--dur-slow) ease;
+}
+
+.amenity-chapter.is-active {
+  opacity: 1;
+}
+
+.amenity-chapter__inline {
+  display: none;
+  aspect-ratio: 16 / 10;
+}
+
+.amenity-chapter__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.amenity-chapter__list li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+  line-height: 1.2;
+}
+
+.amenity-chapter__num {
+  font-family: var(--font-sans);
+  font-size: var(--fs-caption);
+  font-weight: 650;
+  letter-spacing: var(--track-caption);
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .amenity-chapters__media {
+    display: none;
+  }
+  .amenity-chapters__body {
+    grid-column: 1 / -1;
+    padding-block: 0;
+  }
+  .amenity-chapter {
+    opacity: 1;
+  }
+  .amenity-chapter__inline {
+    display: block;
+  }
 }
